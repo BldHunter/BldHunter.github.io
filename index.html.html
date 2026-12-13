@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Открытка для котика</title>
+<meta name="claude:search" content="Интерактивная открытка с пожеланием выздоровления. Нажимаешь «Открыть», страница включает переднюю камеру, говорит, что замечен болеющий котик, делает снимок и показывает его в розовой рамке среди множества котиков с надписью «Выздоравливай, котик». Розовая, милая, анимированная, похожа на фотобудку.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Pacifico&display=swap">
+<style>
+:root{
+  --bg1:#ffe3ee; --bg2:#ffb0d0; --ink:#7a1f4d; --pink:#ff7fb2; --pink2:#ffb3d3; --btn:#d42a73; --glow:rgba(214,51,132,.4);
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg1:#2b1021; --bg2:#4d1a3a; --ink:#ffd6e8; --pink:#e0589a; --pink2:#ff8fc0; --glow:rgba(0,0,0,.55); }
+}
+:root[data-theme="dark"]{ --bg1:#2b1021; --bg2:#4d1a3a; --ink:#ffd6e8; --pink:#e0589a; --pink2:#ff8fc0; --glow:rgba(0,0,0,.55); }
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:linear-gradient(160deg,var(--bg1),var(--bg2)) no-repeat fixed;color:var(--ink);font-family:"Comfortaa",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;overflow:hidden}
+main{position:relative;z-index:2;height:100%;overflow-y:auto;overflow-x:hidden}
+.stage{display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px 20px;min-height:100%;box-sizing:border-box}
+.stage.on{display:flex}
+h1{font-family:"Pacifico",cursive,serif;font-weight:400;font-size:clamp(30px,9vw,46px);margin:0;line-height:1.2}
+.big{font-size:96px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+small{opacity:.8;font-size:13px;max-width:280px}
+.btn,.ghost{font:inherit;font-weight:700;font-size:18px;border:0;border-radius:999px;padding:14px 30px;cursor:pointer;display:inline-block}
+.btn{background:var(--btn);color:#fff;box-shadow:0 8px 22px var(--glow)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--pink);font-size:15px;padding:9px 20px}
+.btn:focus-visible,.ghost:focus-visible,#snd:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.say{font-size:clamp(20px,5.5vw,26px);font-weight:700;margin:0;min-height:2.6em;display:flex;align-items:center;max-width:320px}
+.say.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.cam{position:relative;width:min(68vw,300px);aspect-ratio:3/4;border:10px solid var(--pink);border-radius:30px;overflow:hidden;background:var(--pink2);box-shadow:0 12px 30px var(--glow);display:grid;place-items:center;font-size:64px}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.scan{position:absolute;left:0;right:0;height:4px;background:#fff;box-shadow:0 0 14px 4px var(--pink);opacity:0;top:0}
+.cam.live .scan{opacity:.9;animation:scan 1.6s ease-in-out infinite alternate}
+#count{position:absolute;color:#fff;font-size:110px;font-weight:700;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+#count.pop{animation:pop .5s ease-out}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .5s ease-out}
+#fb p{margin:0 0 14px;max-width:290px}
+.frame{position:relative;padding:14px;border-radius:30px;background:linear-gradient(135deg,var(--pink2),var(--pink));box-shadow:0 14px 36px var(--glow);animation:drop .8s cubic-bezier(.3,1.4,.5,1)}
+.frame canvas{display:block;width:min(66vw,290px);height:auto;border-radius:18px;background:var(--pink2)}
+.frame .c{position:absolute;font-size:30px;line-height:1;transform:translate(-50%,-50%) rotate(var(--r));animation:bob 2.2s ease-in-out var(--d) infinite}
+.final{font-family:"Pacifico",cursive,serif;font-size:clamp(28px,8.5vw,42px);margin:6px 0 0;opacity:0;transform:scale(.5);transition:opacity .6s,transform .8s cubic-bezier(.3,1.6,.5,1)}
+.final.show{opacity:1;transform:none}
+#rain{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s}
+body.party #rain{opacity:1}
+#rain span{position:absolute;top:-12vh;left:var(--x);font-size:var(--s);animation:fall var(--d) linear var(--dl) infinite;opacity:.85}
+#snd{position:fixed;z-index:3;right:12px;top:calc(10px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;border:2px solid var(--pink);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.frame .c{animation-name:bobc}
+@keyframes bobc{50%{transform:translate(-50%,-62%) rotate(var(--r))}}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes scan{to{top:calc(100% - 4px)}}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+@keyframes drop{from{transform:translateY(-40px) scale(.7) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fall{to{transform:translateY(125vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#rain{display:none}.big,.frame .c,.cam.live .scan{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="s-intro" class="stage on">
+    <div class="big">🐱</div>
+    <h1>Тебе пришла открытка</h1>
+    <button id="go" class="btn">Открыть 💌</button>
+    <small>Включится камера. Фото остаётся только на твоём устройстве и никуда не отправляется.</small>
+  </section>
+
+  <section id="s-scan" class="stage">
+    <p id="say" class="say"></p>
+    <div id="cam" class="cam">🐱
+      <video id="v" playsinline muted autoplay></video>
+      <div class="scan"></div><div id="count"></div><div id="flash"></div>
+    </div>
+    <div id="fb" hidden>
+      <p>Камера не включилась. Котика можно сфотографировать и так:</p>
+      <label class="btn">📷 Сфотографироваться<input id="file" type="file" accept="image/*" capture="user" hidden></label>
+    </div>
+  </section>
+
+  <section id="s-result" class="stage">
+    <div class="frame" id="frame"><canvas id="photo"></canvas></div>
+    <p id="final" class="final">Выздоравливай, котик 💗</p>
+    <button id="again" class="ghost">Ещё раз</button>
+  </section>
+</main>
+<div id="rain" aria-hidden="true"></div>
+<button id="snd" aria-label="Голос вкл/выкл">🔊</button>
+
+<script>
+const $ = id => document.getElementById(id);
+const CATS = ['🐱','😺','😸','😻','🐈','😽','🐈‍⬛','😹','🐾','🙀'];
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let stream = null, voice = true;
+
+function show(id){ document.querySelectorAll('.stage').forEach(s => s.classList.toggle('on', s.id === id)); }
+function pop(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function speak(t){
+  if(!voice || !('speechSynthesis' in window)) return;
+  try{ const u = new SpeechSynthesisUtterance(t); u.lang = 'ru-RU'; u.pitch = 1.3; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+function say(t){ $('say').textContent = t; pop($('say')); speak(t); }
+
+function draw(src, w, h, mirror){
+  let sw = w, sh = w*4/3;
+  if(sh > h){ sh = h; sw = h*3/4; }
+  const c = $('photo'); c.width = 720; c.height = 960;
+  const x = c.getContext('2d');
+  if(mirror){ x.translate(c.width, 0); x.scale(-1, 1); }
+  x.drawImage(src, (w-sw)/2, (h-sh)/2, sw, sh, 0, 0, c.width, c.height);
+}
+
+function buildFrame(){
+  const f = $('frame');
+  f.querySelectorAll('.c').forEach(n => n.remove());
+  const pts = [];
+  [0,.2,.4,.6,.8,1].forEach(t => { pts.push([t,0]); pts.push([t,1]); });
+  [.14,.28,.42,.57,.72,.86].forEach(t => { pts.push([0,t]); pts.push([1,t]); });
+  pts.forEach(([x,y]) => {
+    const s = document.createElement('span'); s.className = 'c'; s.textContent = rnd(CATS);
+    s.style.left = x*100 + '%'; s.style.top = y*100 + '%';
+    s.style.setProperty('--r', (Math.random()*40-20) + 'deg');
+    s.style.setProperty('--d', (Math.random()*-2) + 's');
+    f.appendChild(s);
+  });
+}
+
+function buildRain(){
+  const r = $('rain'); r.innerHTML = '';
+  for(let i = 0; i < 28; i++){
+    const s = document.createElement('span'); s.textContent = rnd(CATS);
+    s.style.setProperty('--x', Math.random()*95 + '%');
+    s.style.setProperty('--s', (22 + Math.random()*26) + 'px');
+    s.style.setProperty('--d', (6 + Math.random()*6) + 's');
+    s.style.setProperty('--dl', (-Math.random()*12) + 's');
+    r.appendChild(s);
+  }
+}
+
+async function reveal(){
+  buildFrame(); buildRain();
+  show('s-result');
+  document.body.classList.add('party');
+  $('final').classList.remove('show');
+  await wait(2200);
+  $('final').classList.add('show');
+  speak('Выздоравливай, котик');
+}
+
+function stopCam(){ if(stream){ stream.getTracks().forEach(t => t.stop()); stream = null; } $('cam').classList.remove('live'); }
+
+async function start(){
+  document.body.classList.remove('party');
+  $('fb').hidden = true; $('cam').hidden = false; $('count').textContent = '';
+  show('s-scan');
+  const camP = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+    ? navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false}).catch(() => null)
+    : Promise.resolve(null);
+  say('Замечен болеющий котик');
+  await wait(2400);
+  say('Фотографирую котика');
+  stream = await camP;
+  if(!stream){ $('cam').hidden = true; $('fb').hidden = false; return; }
+  const v = $('v');
+  v.srcObject = stream;
+  try{ await v.play(); }catch(e){}
+  $('cam').classList.add('live');
+  await wait(900);
+  for(const n of [3,2,1]){ $('count').textContent = n; pop($('count')); await wait(900); }
+  $('count').textContent = '';
+  $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+  draw(v, v.videoWidth, v.videoHeight, true);
+  await wait(350);
+  stopCam();
+  reveal();
+}
+
+$('file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => { draw(img, img.naturalWidth, img.naturalHeight, false); reveal(); };
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+$('go').addEventListener('click', start);
+$('again').addEventListener('click', start);
+$('snd').addEventListener('click', () => {
+  voice = !voice; $('snd').textContent = voice ? '🔊' : '🔇';
+  if(!voice && 'speechSynthesis' in window) speechSynthesis.cancel();
+});
+</script>
+</body>
+</html>
